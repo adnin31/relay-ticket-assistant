@@ -24,8 +24,8 @@ export function TicketDetail({ id, onChange }: { id: number; onChange: () => voi
         {ticket.requester_email} · {ticket.status}
         {ticket.close_reason ? ` (${ticket.close_reason})` : ""}
       </p>
-      {/* Customers format their tickets with bold and links */}
-      <div className="body" dangerouslySetInnerHTML={{ __html: ticket.body }} />
+      {/* Customer-written: always render as text, never as HTML. */}
+      <div className="body">{ticket.body}</div>
       <h3>Internal notes</h3>
       <ul>
         {ticket.notes?.map((n) => (

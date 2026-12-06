@@ -13,3 +13,4 @@ main { padding: 16px; overflow: auto; }
 .meta { color: #666; }
 .error { color: #b00020; }
 input, button { padding: 8px; font: inherit; }
+.body { white-space: pre-wrap; }

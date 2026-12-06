@@ -1,4 +1,5 @@
-const API = "http://localhost:8000";
+/// <reference types="vite/client" />
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
 export type User = { id: number; name: string; role: string; team_id: number | null };
 
@@ -14,54 +15,40 @@ export type Ticket = {
   notes?: { id: number; text: string; author: string; created_at: string }[];
 };
 
-function headers(): Record<string, string> {
+export async function request<T>(path: string, body?: unknown): Promise<T> {
   const token = localStorage.getItem("token");
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
+  const r = await fetch(`${API}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (r.status === 401 && token) {
+    // Session expired: back to the sign-in screen.
+    localStorage.clear();
+    location.reload();
+  }
+  if (!r.ok) {
+    const data = await r.json().catch(() => ({}));
+    throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${r.status})`);
+  }
+  return r.json();
 }
 
 export async function login(email: string, password: string): Promise<User> {
-  const r = await fetch(`${API}/auth/login`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ email, password }),
-  });
-  if (!r.ok) throw new Error("Wrong email or password");
-  const data = await r.json();
+  const data = await request<{ token: string; user: User }>("/auth/login", { email, password });
   localStorage.setItem("token", data.token);
   localStorage.setItem("user", JSON.stringify(data.user));
   return data.user;
 }
 
-export async function listTickets(): Promise<Ticket[]> {
-  const r = await fetch(`${API}/tickets`, { headers: headers() });
-  return r.json();
-}
-
-export async function searchTickets(q: string): Promise<Ticket[]> {
-  const r = await fetch(`${API}/tickets/search?q=${q}`, { headers: headers() });
-  return r.json();
-}
-
-export async function getTicket(id: number): Promise<Ticket> {
-  const r = await fetch(`${API}/tickets/${id}`, { headers: headers() });
-  return r.json();
-}
-
-export async function addNote(id: number, text: string): Promise<void> {
-  await fetch(`${API}/tickets/${id}/notes`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ text }),
-  });
-}
-
-export async function closeTicket(id: number, reason: string): Promise<void> {
-  await fetch(`${API}/tickets/${id}/close`, {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ reason }),
-  });
-}
+export const listTickets = () => request<Ticket[]>("/tickets");
+export const searchTickets = (q: string) =>
+  request<Ticket[]>(`/tickets/search?q=${encodeURIComponent(q)}`);
+export const getTicket = (id: number) => request<Ticket>(`/tickets/${id}`);
+export const addNote = (id: number, text: string) =>
+  request<void>(`/tickets/${id}/notes`, { text });
+export const closeTicket = (id: number, reason: string) =>
+  request<void>(`/tickets/${id}/close`, { reason });
