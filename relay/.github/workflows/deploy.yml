@@ -29,6 +29,8 @@ jobs:
 
   build:
     needs: ci
+    # Until Azure is set up (repository variable ACR_NAME), pushes run CI only.
+    if: vars.ACR_NAME != ''
     runs-on: ubuntu-latest
     permissions:
       contents: read
