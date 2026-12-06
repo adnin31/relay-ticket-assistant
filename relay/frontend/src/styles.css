@@ -1,24 +1,23 @@
-body { margin: 0; font-family: system-ui, sans-serif; color: #1c1c1c; }
-.login { max-width: 320px; margin: 15vh auto; display: grid; gap: 8px; }
-.layout { display: grid; grid-template-columns: 300px 1fr 340px; grid-template-rows: 48px 1fr; height: 100vh; }
-header { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; padding: 0 16px; border-bottom: 1px solid #ddd; }
-header span { margin-left: auto; }
-aside { border-right: 1px solid #ddd; overflow: auto; padding: 8px; }
-aside ul { list-style: none; padding: 0; }
-aside li { padding: 8px; cursor: pointer; border-radius: 6px; }
-aside li:hover { background: #f2f2f2; }
-aside li.closed { color: #888; }
-main { padding: 16px; overflow: auto; }
-.assistant { border-left: 1px solid #ddd; padding: 16px; }
-.meta { color: #666; }
-.error { color: #b00020; }
-input, button { padding: 8px; font: inherit; }
-.body { white-space: pre-wrap; }
-.assistant { display: flex; flex-direction: column; min-height: 0; }
-.chat { flex: 1; overflow: auto; display: grid; align-content: start; gap: 8px; }
-.chat p { margin: 0; white-space: pre-wrap; }
-.chat .user { justify-self: end; background: #eef3ff; padding: 6px 10px; border-radius: 8px; }
-.action { border: 1px solid #c9a227; background: #fffbea; border-radius: 8px; padding: 8px; }
-.action.done { border-color: #2e7d32; background: #eef8ef; }
-.action.dismissed, .action.failed { opacity: .7; }
-.assistant input { width: 100%; box-sizing: border-box; }
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
+
+/* A few shared building blocks; everything else is utilities in the components. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium
+    transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-indigo-600 text-white hover:bg-indigo-500;
+}
+@utility btn-secondary {
+  @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+}
+@utility field {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400
+    focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none disabled:bg-slate-100;
+}

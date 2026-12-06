@@ -78,6 +78,7 @@ calls, token usage) at `GET /assistant/audit`.
 
 ## Dependencies
 
-No new back-end runtime dependencies (`fastapi`, `uvicorn`, `pyjwt`, `httpx`; `pytest` for dev). No new front-end
-dependencies. `node_modules`, `.venv` and `.git` are left out of the ZIP; `package-lock.json` is included so `npm ci`
+No new back-end runtime dependencies (`fastapi`, `uvicorn`, `pyjwt`, `httpx`; `pytest` for dev). Front end: added
+Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) as dev dependencies for styling. It compiles away at build
+time, so nothing is added at runtime. `node_modules`, `.venv` and `.git` are left out of the ZIP; `package-lock.json` is included so `npm ci`
 installs exact versions.
