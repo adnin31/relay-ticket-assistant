@@ -5,6 +5,7 @@
 | `TRIAGE.md` | Every problem found in the inherited code: severity, impact, fixed or deferred and why |
 | `DECISIONS.md` | Key decisions, reply to the team lead, how AI tools were used, what's still missing |
 | `DEPLOYMENT.md` | Azure plan: services, identities, environments, rollback, monitoring |
+| `TEST_CASES.md` | Test scenarios (P1–P3), each mapped to an automated test, an eval case, or manual steps |
 | `relay/` | The app with my changes |
 
 ## Run it
