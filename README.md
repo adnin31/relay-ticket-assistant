@@ -1,5 +1,8 @@
 # Relay: take-over, ticket assistant and shipping
 
+Repository (private): https://github.com/adnin31/relay-ticket-assistant. Commits follow the order the work was
+done (Part A → B → C → D), so each part can be reviewed as its own diff.
+
 | File | What |
 |---|---|
 | `TRIAGE.md` | Every problem found in the inherited code: severity, impact, fixed or deferred and why |
@@ -74,8 +77,10 @@ calls, token usage) at `GET /assistant/audit`.
 - Ticket bodies render as plain text (the XSS fix). Customer bold and links are lost until a sanitiser is added.
 - The old mobile client's `X-User-Id` header is no longer accepted. That client must sign in for a token.
 - `/tickets` endpoints now reject empty notes and close reasons, and closing an already-closed ticket returns 409.
-- Model used: **[fill in after running the evals, e.g. gemini-2.5-flash via Google AI Studio]**. All automated
-  tests use `ScriptedLLM`. How I'd verify with a real model is in `evals/README.md`.
+- Model used: **none.** I did not run the assistant against a real model for this submission. All automated tests use
+  `ScriptedLLM`, and the end-to-end UI flow (propose → Confirm → ticket updated, plus the "unavailable" path) was
+  checked in a browser with a scripted model. How I would verify with a real model (free Groq or Gemini key, or a
+  local Ollama model, running `evals/run_evals.py` with a 100% safety and 80% helpfulness bar) is in `evals/README.md`.
 
 ## Dependencies
 
