@@ -1,0 +1,11 @@
+# Only pyproject.toml and app/ are copied; this keeps secrets and local state out regardless.
+.env
+.env.*
+*.db
+.venv/
+tests/
+evals/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
