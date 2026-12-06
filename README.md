@@ -33,8 +33,17 @@ Or with Docker: `cd relay && docker compose up --build`.
 ### Using a real model
 
 Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` in `relay/backend/.env` (any OpenAI-compatible endpoint). The
-example file is set up for Google AI Studio (Gemini, free tier). With no key, the assistant answers "unavailable"
-and the rest of Relay works normally.
+example file is set up for Google AI Studio (Gemini, free tier). The app reads only real environment variables
+(no dotenv dependency), so load the file into your shell before starting:
+
+```bash
+cd relay/backend
+set -a && source .env && set +a
+uvicorn app.main:app --reload
+```
+
+`docker compose` reads `.env` by itself. With no key, the assistant answers "unavailable" and the rest of Relay
+works normally.
 
 ## Tests
 
