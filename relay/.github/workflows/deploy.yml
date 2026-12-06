@@ -1,38 +1,74 @@
+# main -> tests -> one image (by digest) -> staging -> approval -> production.
+#
+# Azure access uses OpenID Connect: no stored Azure credentials or registry
+# passwords. Two kinds of identity, least privilege:
+#   repository vars:  AZURE_CLIENT_ID (build identity: AcrPush only),
+#                     AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, ACR_NAME
+#   environment vars: AZURE_CLIENT_ID (deploy identity for that environment's
+#                     resource group), RESOURCE_GROUP, CONTAINER_APP, API_URL
+#   environment secret: SWA_DEPLOYMENT_TOKEN
+# Environment values override repository values. "production" requires a reviewer.
+# App secrets (JWT_SECRET, LLM_API_KEY) are Key Vault references on the
+# Container App and never pass through this workflow.
 name: deploy
 
 on:
   push:
     branches: [main]
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install ./backend[dev]
-      - run: cd backend && pytest || true
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
-  deploy:
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image: ${{ steps.push.outputs.image }}
     steps:
       - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
-      - name: Build and push image
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: az acr login --name "${{ vars.ACR_NAME }}"
+      - id: push
         run: |
-          docker login relayprod.azurecr.io -u relayprod -p ${{ secrets.ACR_ADMIN_PASSWORD }}
-          docker build -t relayprod.azurecr.io/relay-api:latest backend
-          docker push relayprod.azurecr.io/relay-api:latest
-      - name: Deploy API
-        run: |
-          az containerapp update --name relay-api --resource-group rg-relay-prod \
-            --image relayprod.azurecr.io/relay-api:latest \
-            --set-env-vars JWT_SECRET=relay-prod-7f3c9a1e55d04b2c
-      - name: Deploy web
-        run: |
-          cd frontend && npm install && npm run build
-          npx @azure/static-web-apps-cli deploy dist --deployment-token ${{ secrets.SWA_TOKEN }} --env production
+          repo="${{ vars.ACR_NAME }}.azurecr.io/relay-api"
+          docker build -t "$repo:${{ github.sha }}" backend
+          docker push "$repo:${{ github.sha }}"
+          # Deploy by digest: what staging tested is byte-for-byte what production runs.
+          echo "image=$(docker inspect --format '{{index .RepoDigests 0}}' "$repo:${{ github.sha }}")" >> "$GITHUB_OUTPUT"
+
+  staging:
+    needs: build
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: staging
+      image: ${{ needs.build.outputs.image }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  production:
+    needs: [build, staging]
+    uses: ./.github/workflows/deploy-env.yml
+    with:
+      environment: production
+      image: ${{ needs.build.outputs.image }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
