@@ -14,3 +14,11 @@ main { padding: 16px; overflow: auto; }
 .error { color: #b00020; }
 input, button { padding: 8px; font: inherit; }
 .body { white-space: pre-wrap; }
+.assistant { display: flex; flex-direction: column; min-height: 0; }
+.chat { flex: 1; overflow: auto; display: grid; align-content: start; gap: 8px; }
+.chat p { margin: 0; white-space: pre-wrap; }
+.chat .user { justify-self: end; background: #eef3ff; padding: 6px 10px; border-radius: 8px; }
+.action { border: 1px solid #c9a227; background: #fffbea; border-radius: 8px; padding: 8px; }
+.action.done { border-color: #2e7d32; background: #eef8ef; }
+.action.dismissed, .action.failed { opacity: .7; }
+.assistant input { width: 100%; box-sizing: border-box; }

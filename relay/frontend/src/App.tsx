@@ -39,6 +39,7 @@ export function App() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
   const [q, setQ] = useState("");
+  const [version, setVersion] = useState(0); // bumps when the assistant changes a ticket
 
   async function reload() {
     setTickets(q ? await searchTickets(q) : await listTickets());
@@ -81,8 +82,15 @@ export function App() {
           ))}
         </ul>
       </aside>
-      <main>{selected && <TicketDetail id={selected} onChange={reload} />}</main>
-      <Assistant />
+      <main>
+        {selected && <TicketDetail key={`${selected}-${version}`} id={selected} onChange={reload} />}
+      </main>
+      <Assistant
+        onChange={() => {
+          reload();
+          setVersion((v) => v + 1);
+        }}
+      />
     </div>
   );
 }
