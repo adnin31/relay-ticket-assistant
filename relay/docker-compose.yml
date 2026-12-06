@@ -1,11 +1,19 @@
+# Local development only. Copy backend/.env.example to backend/.env first if you
+# want a fixed JWT secret or a real model; it works without one.
 services:
   api:
     build: backend
     ports: ["8000:8000"]
-    env_file: backend/.env
+    env_file:
+      - path: backend/.env
+        required: false
+    volumes: ["relay-data:/data"]
   web:
-    image: node:22
+    image: node:20
     working_dir: /web
-    volumes: ["./frontend:/web"]
-    command: sh -c "npm install && npm run dev -- --host"
+    volumes: ["./frontend:/web", "/web/node_modules"]
+    command: sh -c "npm ci && npm run dev -- --host"
     ports: ["5173:5173"]
+
+volumes:
+  relay-data:
