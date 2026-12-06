@@ -40,6 +40,36 @@ CREATE TABLE IF NOT EXISTS notes (
     text TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+-- Assistant. A conversation belongs to one user; messages is the OpenAI-format
+-- history as JSON.
+CREATE TABLE IF NOT EXISTS conversations (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    messages TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+-- A change the model proposed. Nothing is written to tickets until the same
+-- user confirms it. status: pending, running, done, failed, dismissed.
+CREATE TABLE IF NOT EXISTS pending_actions (
+    id TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    tool TEXT NOT NULL,
+    args TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assistant_audit (
+    id INTEGER PRIMARY KEY,
+    ts TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    conversation_id TEXT,
+    event TEXT NOT NULL,           -- chat, chat_error, confirm, dismiss
+    detail TEXT NOT NULL,          -- JSON: tools called, outcome, token usage
+    llm_ms INTEGER,
+    llm_calls INTEGER
+);
 """
 
 TEAMS = [(1, "IT Support"), (2, "HR Systems"), (3, "Finance Systems")]

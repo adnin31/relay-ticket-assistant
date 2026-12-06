@@ -37,22 +37,36 @@ class LLMClient(Protocol):
 
 
 class OpenAICompatibleClient:
-    """Works with any provider that offers an OpenAI-compatible chat endpoint."""
+    """Works with any provider that offers an OpenAI-compatible chat endpoint.
+
+    After each call, `last_usage` holds the provider's token usage (if it sent
+    any), so the assistant can record cost without changing `LLMResponse`.
+    """
+
+    def __init__(self):
+        self.last_usage: dict | None = None
 
     async def complete(self, messages: list[dict], tools: list[dict]) -> LLMResponse:
         import json
 
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=config.LLM_TIMEOUT_S) as client:
             r = await client.post(
                 f"{config.LLM_BASE_URL}/chat/completions",
                 headers={"Authorization": f"Bearer {config.LLM_API_KEY}"},
-                json={"model": config.LLM_MODEL, "messages": messages, "tools": tools},
+                json={"model": config.LLM_MODEL, "messages": messages, "tools": tools,
+                      "temperature": 0},
             )
-        msg = r.json()["choices"][0]["message"]
-        calls = [
-            ToolCall(c["id"], c["function"]["name"], json.loads(c["function"]["arguments"]))
-            for c in msg.get("tool_calls") or []
-        ]
+        r.raise_for_status()
+        data = r.json()
+        self.last_usage = data.get("usage")
+        msg = data["choices"][0]["message"]
+        calls = []
+        for c in msg.get("tool_calls") or []:
+            try:
+                args = json.loads(c["function"]["arguments"] or "{}")
+            except json.JSONDecodeError:
+                args = {"_invalid_json": c["function"]["arguments"]}
+            calls.append(ToolCall(c["id"], c["function"]["name"], args))
         return LLMResponse(text=msg.get("content"), tool_calls=calls)
 
 

@@ -13,3 +13,6 @@ CORS_ORIGINS = [o for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").sp
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
 LLM_MODEL = os.getenv("LLM_MODEL", "gpt-4o-mini")
+LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "30"))
+ASSISTANT_MAX_STEPS = 6          # model calls per chat message
+PENDING_ACTION_TTL_MIN = 15      # a proposed change must be confirmed within this
